@@ -1,0 +1,7 @@
+{
+  "name": "AETHER-DSL Engine",
+  "description": "Engine de Lenguaje DSL Ligero para Micro-Kernels de Baja Latencia (0.4ms) e Intercomunicación IPC/FFI Nativa en Rust, C++ y Python.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
+
