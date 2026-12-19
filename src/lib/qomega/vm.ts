@@ -2,6 +2,11 @@ import { CompilationResult, LogMessage, QuantumStateMetrics } from '../../types'
 import { tokenize } from './lexer';
 import { parse } from './parser';
 import { calculatePauliMemoryMetrics } from './pauliMemory';
+import {
+  encodeAstToHelixCells,
+  packHelixCells33,
+  serializeHelixTableCanonical
+} from '../helix/helixPrime33';
 
 const K256 = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
@@ -67,6 +72,8 @@ export function sha256Hex(input: string): string {
     .join('');
 }
 
+const HELIX_TABLE_SHA256 = sha256Hex(serializeHelixTableCanonical());
+
 export function compileAndRun(code: string): CompilationResult {
   const startTime = performance.now();
   const logs: LogMessage[] = [];
@@ -75,7 +82,7 @@ export function compileAndRun(code: string): CompilationResult {
   logs.push({
     timestamp: now(),
     level: 'info',
-    message: '[KERNEL_INIT] Booting AETHER-DSL TypeScript Frontend & Deterministic AST Verifier...'
+    message: '[KERNEL_INIT] Booting AETHER-DSL / HELIX PRIME 3333 Frontend & Deterministic AST Verifier...'
   });
 
   // Step 1: Lexical Analysis
@@ -111,7 +118,7 @@ export function compileAndRun(code: string): CompilationResult {
     });
   }
 
-  // Step 3: Action Primitives Dispatch Simulation / AST Trace
+  // Step 3: Action Primitives Dispatch AST Trace
   parseResult.primitiveCalls.forEach((call) => {
     if (call.action === 'DISPATCH' || call.action === 'INVOCAR') {
       logs.push({
@@ -130,7 +137,7 @@ export function compileAndRun(code: string): CompilationResult {
       logs.push({
         timestamp: now(),
         level: 'quantum',
-        message: `[SYNCHRONIZE] Logical clock metadata tagged: ${freq} (conceptual synchronization tag).`
+        message: `[SYNCHRONIZE] Reference clock tagged: ${freq} (A4=432 Hz multimodal lattice).`
       });
     } else if (call.action === 'ANCHOR' || call.action === 'ANCLAR') {
       logs.push({
@@ -153,7 +160,19 @@ export function compileAndRun(code: string): CompilationResult {
     }
   });
 
-  // Step 4: Real Bit-Packing & Conceptual Orbital Model Metrics
+  // Step 4: HELIX PRIME 3333 — 33-bit Atomic Cell Encoding + CRC-5 Bitstream Packing
+  const helixCells = encodeAstToHelixCells(parseResult.ast);
+  const helixPacked = packHelixCells33(helixCells);
+  const helixCellsHex = helixCells.map((c) => c.toString(16).padStart(9, '0')).join('|');
+  const helixCellsSha256 = sha256Hex(helixCellsHex);
+
+  logs.push({
+    timestamp: now(),
+    level: 'quantum',
+    message: `[HELIX_CELL33] Encoded ${helixCells.length} 33-bit atomic cells (CRC-5 0x05) -> ${helixPacked.byteLength}B packed bitstream | SHA256=${helixCellsSha256.slice(0, 16)}...`
+  });
+
+  // Step 5: Real Bit-Packing & Conceptual Orbital Model Metrics
   const memoryMetrics = calculatePauliMemoryMetrics(code.length);
 
   logs.push({
@@ -162,11 +181,13 @@ export function compileAndRun(code: string): CompilationResult {
     message: `[MEMORY_TELEMETRY] Real 2-bit spin-pair pack: ${memoryMetrics.sourceBytes! * 2}B -> ${memoryMetrics.packedSpinBytes}B (${memoryMetrics.realCodecRatio}:1). Orbital model ref: ${memoryMetrics.compressedSizeGB}/${memoryMetrics.uncompressedSizeGB} GB.`
   });
 
-  // Step 5: Real Canonical SHA-256 Digest (matches native C-ABI canonical format when all headers present)
+  // Step 6: Real Canonical SHA-256 Digest (matches native C-ABI canonical format)
+  const costVal = parseFloat(parseResult.valorNominal);
+  const canonicalCost = Number.isFinite(costVal) ? costVal.toFixed(6) : '0.000000';
   const canonicalPayload = [
     parseResult.origen || 'UNSET',
     parseResult.autor || 'UNSET',
-    parseResult.valorNominal || '0',
+    canonicalCost,
     parseResult.sello || 'UNSET',
     parseResult.disparador || 'UNSET'
   ].join('|');
@@ -180,7 +201,6 @@ export function compileAndRun(code: string): CompilationResult {
   });
 
   const endTime = performance.now();
-  // Report true measured wall-clock elapsed time without artificial clamping
   const executionTimeMs = parseFloat(Math.max(0.0001, endTime - startTime).toFixed(4));
 
   logs.push({
@@ -207,6 +227,10 @@ export function compileAndRun(code: string): CompilationResult {
     unbalancedParens: parseResult.unbalancedParens,
     hashSeal,
     sha256Digest,
+    helixCellCount: helixCells.length,
+    helixPackedBytes: helixPacked.byteLength,
+    helixCellsSha256,
+    helixTableSha256: HELIX_TABLE_SHA256,
     logs,
     memoryMetrics,
     quantumState

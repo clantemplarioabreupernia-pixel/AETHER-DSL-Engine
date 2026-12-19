@@ -24,7 +24,8 @@ function getGenAI() {
 app.get("/api/health", (_req, res) => {
   res.json({
     status: "ok",
-    system: "AETHER-DSL Workbench & C-ABI Micro-Kernel Bridge",
+    system: "HELIX-02-33 — Kernel Híbrido AETHER-DSL / C-ABI y Celdas Autoverificables CRC-5",
+    originRepository: "2026.2.0-AETHER / AETHER-DSL (HELIX PRIME 3333)",
     nativeKernel: "native/aether_kernel.c",
     version: "2026.2.0-AETHER"
   });
@@ -62,11 +63,11 @@ Responde con rigor técnico, sin afirmar propiedades físicas inexistentes, y en
 
     let userPrompt = "";
     if (action === "explain") {
-      userPrompt = `Explica analíticamente el siguiente script Q-Omega en términos de Sintaxis de Soberanía y Física de Pauli:\n\n${currentCode}`;
+      userPrompt = `Explica analíticamente el siguiente script AETHER-DSL en términos de contrato de 5 campos, AST determinista, celdas atómicas de 33 bits (HELIX PRIME 3333) y empaquetado de 2 bits:\n\n${currentCode}`;
     } else if (action === "optimize") {
-      userPrompt = `Optimiza este código Q-Omega para compresión por densidad de Pauli (target 10:1 ratio) e incrementa su coherencia cuántica:\n\n${currentCode}`;
+      userPrompt = `Optimiza este código AETHER-DSL para empaquetado de 2 bits (ratio real 4.00:1), codificación limpia en celdas HelixCell33 y cumplimiento estricto del contrato de encabezado de 5 campos:\n\n${currentCode}`;
     } else {
-      userPrompt = `Escribe un script .omega en Lenguaje Q-Omega para la siguiente solicitud:\n"${prompt}"\n\nSi hay código actual relevante, adáptalo:\n${currentCode || "Sin código previo"}`;
+      userPrompt = `Escribe un script .aether sintácticamente válido en AETHER-DSL (HELIX PRIME 3333) para la siguiente solicitud:\n"${prompt}"\n\nSi hay código actual relevante, adáptalo:\n${currentCode || "Sin código previo"}`;
     }
 
     const response = await ai.models.generateContent({

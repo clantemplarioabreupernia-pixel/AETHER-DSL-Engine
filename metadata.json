@@ -1,6 +1,6 @@
 {
-  "name": "AETHER-DSL Engine",
-  "description": "Engine de Lenguaje DSL Ligero para Micro-Kernels de Baja Latencia (0.4ms) e Intercomunicación IPC/FFI Nativa en Rust, C++ y Python.",
+  "name": "HELIX-02-33 — Kernel Híbrido AETHER-DSL / C-ABI y Celdas Autoverificables CRC-5",
+  "description": "Cátedra 3 de 33 — Tomo I: Núcleo Soberano y Lenguaje Madre. Repositorio de origen 2026.2.0-AETHER / AETHER-DSL unificado a HELIX PRIME 3333: AST determinista, celdas de 33 bits con CRC-5, isomorfismo Φ₃₃ (ΔE00 ≥ 5.0), aritmética Q16.16/DecimalExact y puente nativo C11/Python ctypes con verificación SHA-256.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

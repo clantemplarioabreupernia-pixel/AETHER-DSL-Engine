@@ -103,6 +103,10 @@ export interface CompilationResult {
   unbalancedParens: number;
   hashSeal: string;
   sha256Digest: string;
+  helixCellCount: number;
+  helixPackedBytes: number;
+  helixCellsSha256: string;
+  helixTableSha256: string;
   logs: LogMessage[];
   memoryMetrics: MemoryMetrics;
   quantumState: QuantumStateMetrics;

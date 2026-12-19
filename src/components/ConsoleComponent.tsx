@@ -188,7 +188,23 @@ export const ConsoleComponent: React.FC<ConsoleComponentProps> = ({ result }) =>
             <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
               <span className="text-slate-400 text-[10px] uppercase font-bold">Coherencia de Contrato (Modelo)</span>
               <div className="text-xl font-bold text-cyan-400 mt-1">{result.quantumState.coherencePercent}%</div>
-              <p className="text-[10px] text-slate-500 mt-1">Etiqueta conceptual: {result.quantumState.resonanceFrequencyHz} Hz</p>
+              <p className="text-[10px] text-slate-500 mt-1">Referencia conceptual: {result.quantumState.resonanceFrequencyHz} Hz</p>
+            </div>
+
+            <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
+              <span className="text-slate-400 text-[10px] uppercase font-bold">Celdas Atómicas HelixCell33</span>
+              <div className="text-xl font-bold text-emerald-300 mt-1">{result.helixCellCount ?? 0} celdas → {result.helixPackedBytes ?? 0} B</div>
+              <p className="text-[10px] text-slate-500 mt-1">CRC-5 (ITU-T G.704, 0x05) · Empaquetado 33 bits</p>
+            </div>
+
+            <div className="bg-slate-900 p-3 rounded-lg border border-slate-800">
+              <span className="text-slate-400 text-[10px] uppercase font-bold">SHA-256 Celdas HELIX-33</span>
+              <div className="text-xs font-bold text-cyan-300 mt-1 font-mono break-all">
+                {(result.helixCellsSha256 || '').slice(0, 24)}...
+              </div>
+              <p className="text-[10px] text-slate-500 mt-1">
+                Tabla Φ₃₃: {(result.helixTableSha256 || '').slice(0, 12)}...
+              </p>
             </div>
           </div>
         </div>

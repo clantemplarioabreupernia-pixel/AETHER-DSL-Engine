@@ -1,7 +1,7 @@
 {
-  "name": "react-example",
+  "name": "helix-02-33-aether-dsl-kernel",
   "private": true,
-  "version": "0.0.0",
+  "version": "2026.2.0",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

@@ -34,12 +34,12 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
           <div>
             <div className="flex items-center space-x-2">
-              <h1 className="font-extrabold text-lg text-slate-100 tracking-tight">
-                AETHER-DSL <span className="text-cyan-400 text-xs px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono">C-ABI &amp; AST WORKBENCH</span>
+              <h1 className="font-extrabold text-base sm:text-lg text-slate-100 tracking-tight">
+                HELIX-02-33 <span className="text-cyan-400 text-[11px] px-2 py-0.5 rounded bg-cyan-500/10 border border-cyan-500/30 font-mono">AETHER-DSL / C-ABI · CRC-5</span>
               </h1>
             </div>
             <p className="text-xs text-slate-400 hidden sm:block">
-              Compilador DSL en TypeScript + Puente Nativo C11 / Python ctypes con Verificación SHA-256
+              Cátedra 3 de 33 — Tomo I · Kernel Híbrido y Celdas Autoverificables CRC-5 (HELIX PRIME 3333)
             </p>
           </div>
         </div>

@@ -70,37 +70,21 @@ static void sha256_transform(Sha256Ctx* ctx, const uint8_t block[64]) {
         uint32_t maj = (a & b) ^ (a & c) ^ (b & c);
         uint32_t temp2 = S0 + maj;
 
-        h = g;
-        g = f;
-        f = e;
-        e = d + temp1;
-        d = c;
-        c = b;
-        b = a;
-        a = temp1 + temp2;
+        h = g; g = f; f = e; e = d + temp1;
+        d = c; c = b; b = a; a = temp1 + temp2;
     }
 
-    ctx->state[0] += a;
-    ctx->state[1] += b;
-    ctx->state[2] += c;
-    ctx->state[3] += d;
-    ctx->state[4] += e;
-    ctx->state[5] += f;
-    ctx->state[6] += g;
-    ctx->state[7] += h;
+    ctx->state[0] += a; ctx->state[1] += b; ctx->state[2] += c; ctx->state[3] += d;
+    ctx->state[4] += e; ctx->state[5] += f; ctx->state[6] += g; ctx->state[7] += h;
 }
 
 static void sha256_init(Sha256Ctx* ctx) {
     ctx->datalen = 0;
     ctx->bitlen = 0;
-    ctx->state[0] = 0x6a09e667u;
-    ctx->state[1] = 0xbb67ae85u;
-    ctx->state[2] = 0x3c6ef372u;
-    ctx->state[3] = 0xa54ff53au;
-    ctx->state[4] = 0x510e527fu;
-    ctx->state[5] = 0x9b05688cu;
-    ctx->state[6] = 0x1f83d9abu;
-    ctx->state[7] = 0x5be0cd19u;
+    ctx->state[0] = 0x6a09e667u; ctx->state[1] = 0xbb67ae85u;
+    ctx->state[2] = 0x3c6ef372u; ctx->state[3] = 0xa54ff53au;
+    ctx->state[4] = 0x510e527fu; ctx->state[5] = 0x9b05688cu;
+    ctx->state[6] = 0x1f83d9abu; ctx->state[7] = 0x5be0cd19u;
 }
 
 static void sha256_update(Sha256Ctx* ctx, const uint8_t* data, size_t len) {
@@ -116,7 +100,6 @@ static void sha256_update(Sha256Ctx* ctx, const uint8_t* data, size_t len) {
 
 static void sha256_final(Sha256Ctx* ctx, uint8_t hash[32]) {
     size_t i = ctx->datalen;
-
     if (ctx->datalen < 56) {
         ctx->data[i++] = 0x80;
         while (i < 56) ctx->data[i++] = 0x00;
@@ -128,14 +111,9 @@ static void sha256_final(Sha256Ctx* ctx, uint8_t hash[32]) {
     }
 
     ctx->bitlen += ctx->datalen * 8;
-    ctx->data[63] = (uint8_t)(ctx->bitlen);
-    ctx->data[62] = (uint8_t)(ctx->bitlen >> 8);
-    ctx->data[61] = (uint8_t)(ctx->bitlen >> 16);
-    ctx->data[60] = (uint8_t)(ctx->bitlen >> 24);
-    ctx->data[59] = (uint8_t)(ctx->bitlen >> 32);
-    ctx->data[58] = (uint8_t)(ctx->bitlen >> 40);
-    ctx->data[57] = (uint8_t)(ctx->bitlen >> 48);
-    ctx->data[56] = (uint8_t)(ctx->bitlen >> 56);
+    for (int k = 0; k < 8; ++k) {
+        ctx->data[63 - k] = (uint8_t)(ctx->bitlen >> (k * 8));
+    }
     sha256_transform(ctx, ctx->data);
 
     for (i = 0; i < 4; ++i) {
@@ -214,7 +192,6 @@ AetherDispatchResult aether_validate_and_dispatch(const AetherHeaderFrame* frame
         return res;
     }
 
-    /* Canonical serialization for deterministic SHA-256 verification */
     char canonical[1024];
     int n = snprintf(
         canonical,
@@ -267,7 +244,7 @@ int32_t aether_unpack_spin_states(const uint8_t* packed, size_t state_count,
 }
 
 /* =========================================================================
- * Legacy Financial Fixed-Point Compound Interest Kernel (COBOL Bridge)
+ * Legacy Financial Compound Interest (double reference)
  * ========================================================================= */
 double aether_fixed_compound_interest(uint64_t principal_cents,
                                       uint32_t rate_bp,
@@ -300,4 +277,178 @@ int32_t aether_orbital_step(AetherOrbitState* state, double dt, uint32_t steps) 
         state->z += state->vz * dt;
     }
     return AETHER_OK;
+}
+
+/* =========================================================================
+ * HELIX PRIME 3333 — P_33 Basis, CRC-5, 33-bit Atomic Cell & Bitstream Pack
+ * ========================================================================= */
+static const uint16_t HELIX_P33[HELIX_MODALITY_COUNT] = {
+    2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31,
+    37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79,
+    83, 89, 97, 101, 103, 107, 109, 113, 127, 131, 137
+};
+
+uint16_t helix_p33_at(uint8_t index) {
+    if (index >= HELIX_MODALITY_COUNT) return 0;
+    return HELIX_P33[index];
+}
+
+uint8_t helix_crc5_28(uint32_t body28) {
+    uint8_t reg = 0;
+    for (int bit = 27; bit >= 0; --bit) {
+        uint8_t b = (uint8_t)((body28 >> bit) & 1u);
+        uint8_t fb = (uint8_t)(((reg >> 4) & 1u) ^ b);
+        reg = (uint8_t)((reg << 1) & 0x1fu);
+        if (fb) {
+            reg ^= 0x05u;
+        }
+    }
+    return (uint8_t)(reg & 0x1fu);
+}
+
+uint64_t helix_cell33_encode(uint8_t modality_index, uint16_t payload, uint8_t tag) {
+    if (modality_index >= HELIX_MODALITY_COUNT) return 0ULL;
+    uint32_t body28 = (((uint32_t)(tag & 0x3fu)) << 22) |
+                      (((uint32_t)payload) << 6) |
+                      ((uint32_t)(modality_index & 0x3fu));
+    uint8_t crc = helix_crc5_28(body28);
+    return ((((uint64_t)crc) << 28) | ((uint64_t)body28)) & HELIX_CELL33_MASK;
+}
+
+int32_t helix_cell33_decode(uint64_t raw, HelixCell33Decoded* out) {
+    if (!out) return AETHER_ERR_NULL_PTR;
+    memset(out, 0, sizeof(*out));
+    if (raw > HELIX_CELL33_MASK) return HELIX_ERR_BAD_CRC;
+
+    uint32_t body28 = (uint32_t)(raw & HELIX_BODY28_MASK);
+    uint8_t idx = (uint8_t)(body28 & 0x3fu);
+    uint16_t payload = (uint16_t)((body28 >> 6) & 0xffffu);
+    uint8_t tag = (uint8_t)((body28 >> 22) & 0x3fu);
+    uint8_t crc = (uint8_t)((raw >> 28) & 0x1fu);
+    uint8_t expected = helix_crc5_28(body28);
+
+    out->raw = raw;
+    out->modality_index = idx;
+    out->prime = (idx < HELIX_MODALITY_COUNT) ? HELIX_P33[idx] : 0;
+    out->payload = payload;
+    out->tag = tag;
+    out->crc5 = crc;
+
+    if (idx >= HELIX_MODALITY_COUNT) return HELIX_ERR_BAD_INDEX;
+    if (crc != expected) return HELIX_ERR_BAD_CRC;
+
+    out->valid = 1;
+    return AETHER_OK;
+}
+
+int32_t helix_cells33_pack(const uint64_t* cells, size_t count,
+                           uint8_t* out_packed, size_t out_cap) {
+    if (!cells || !out_packed) return AETHER_ERR_NULL_PTR;
+    size_t needed = (count * 33 + 7) / 8;
+    if (out_cap < needed) return AETHER_ERR_BUFFER_SMALL;
+    memset(out_packed, 0, needed);
+
+    size_t bit_pos = 0;
+    for (size_t i = 0; i < count; ++i) {
+        uint64_t val = cells[i] & HELIX_CELL33_MASK;
+        for (int b = 0; b < 33; ++b) {
+            if ((val >> b) & 1ULL) {
+                out_packed[bit_pos >> 3] |= (uint8_t)(1u << (bit_pos & 7u));
+            }
+            ++bit_pos;
+        }
+    }
+    return (int32_t)needed;
+}
+
+int32_t helix_cells33_unpack(const uint8_t* packed, size_t cell_count,
+                             uint64_t* out_cells, size_t out_cap) {
+    if (!packed || !out_cells) return AETHER_ERR_NULL_PTR;
+    if (out_cap < cell_count) return AETHER_ERR_BUFFER_SMALL;
+
+    size_t bit_pos = 0;
+    for (size_t i = 0; i < cell_count; ++i) {
+        uint64_t val = 0ULL;
+        for (int b = 0; b < 33; ++b) {
+            if ((packed[bit_pos >> 3] >> (bit_pos & 7u)) & 1u) {
+                val |= (1ULL << b);
+            }
+            ++bit_pos;
+        }
+        out_cells[i] = val;
+    }
+    return (int32_t)cell_count;
+}
+
+/* =========================================================================
+ * HELIX PRIME 3333 — Deterministic Q16.16 Fixed-Point Arithmetic
+ * ========================================================================= */
+int32_t helix_q16_add(int32_t a, int32_t b) {
+    return (int32_t)((uint32_t)a + (uint32_t)b);
+}
+
+int32_t helix_q16_sub(int32_t a, int32_t b) {
+    return (int32_t)((uint32_t)a - (uint32_t)b);
+}
+
+int32_t helix_q16_mul(int32_t a, int32_t b) {
+    int64_t prod = (int64_t)a * (int64_t)b;
+    int64_t rounded = (prod >= 0)
+        ? ((prod + 32768) / HELIX_Q16_SCALE)
+        : -(((-prod) + 32768) / HELIX_Q16_SCALE);
+    return (int32_t)rounded;
+}
+
+int32_t helix_q16_div(int32_t a, int32_t b) {
+    if (b == 0) return 0;
+    int64_t num = (int64_t)a * HELIX_Q16_SCALE;
+    int64_t abs_num = (num < 0) ? -num : num;
+    int64_t abs_den = (b < 0) ? -(int64_t)b : (int64_t)b;
+    int64_t q = (abs_num + abs_den / 2) / abs_den;
+    int neg = ((num < 0) != (b < 0));
+    return (int32_t)(neg ? -q : q);
+}
+
+/* =========================================================================
+ * HELIX PRIME 3333 — Exact Fixed-Decimal Compound Interest (10^12 __int128)
+ * Zero IEEE-754 floating-point instructions used anywhere in this function.
+ * ========================================================================= */
+static uint64_t pow10_u64(uint32_t exp) {
+    uint64_t r = 1ULL;
+    for (uint32_t i = 0; i < exp; ++i) r *= 10ULL;
+    return r;
+}
+
+int32_t helix_decimal_compound_interest(uint64_t principal_cents,
+                                        uint32_t rate_bp,
+                                        uint32_t years,
+                                        uint32_t out_decimals,
+                                        char* out_buf,
+                                        size_t out_cap) {
+    if (!out_buf || out_cap < 32) return AETHER_ERR_BUFFER_SMALL;
+    __extension__ typedef unsigned __int128 u128;
+    const u128 SCALE = (u128)1000000000000000000ULL; /* 10^18 exact parity with TS BigInt */
+    if (out_decimals > 18) out_decimals = 18;
+    u128 total = (u128)principal_cents * (SCALE / 100ULL);
+    const u128 num_factor = (u128)(10000u + rate_bp);
+    for (uint32_t y = 0; y < years; ++y) {
+        total = (total * num_factor + 5000ULL) / 10000ULL;
+    }
+
+    u128 drop = (u128)pow10_u64(18u - out_decimals);
+    u128 rounded = (out_decimals == 18u) ? total : ((total + drop / 2ULL) / drop);
+    uint64_t out_scale = pow10_u64(out_decimals);
+    uint64_t int_part = (uint64_t)(rounded / (u128)out_scale);
+    uint64_t frac_part = (uint64_t)(rounded % (u128)out_scale);
+
+    int written = 0;
+    if (out_decimals == 0) {
+        written = snprintf(out_buf, out_cap, "%llu", (unsigned long long)int_part);
+    } else {
+        written = snprintf(out_buf, out_cap, "%llu.%0*llu",
+                           (unsigned long long)int_part,
+                           (int)out_decimals,
+                           (unsigned long long)frac_part);
+    }
+    return (written > 0 && (size_t)written < out_cap) ? AETHER_OK : AETHER_ERR_BUFFER_SMALL;
 }
